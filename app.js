@@ -2,21 +2,21 @@ const form = document.querySelector('#settings');
 const occasion = document.querySelector('#occasion');
 const tone = document.querySelector('#tone');
 const recipient = document.querySelector('#name');
-const toast = document.querySelector('#toast');
+const greeting = document.querySelector('#greeting');
 const status = document.querySelector('#status');
 const copy = document.querySelector('#copy');
 const groups = {
-  'Семья и друзья': ['День рождения', 'Юбилей', 'Свадьба', 'Годовщина свадьбы', 'Рождение ребёнка', 'Новоселье', 'Семейное застолье', 'Встреча друзей', 'Встреча выпускников', 'Проводы в путешествие', 'Без повода'],
+  'Семья и друзья': ['День рождения', 'Юбилей', 'Свадьба', 'Годовщина свадьбы', 'Рождение ребёнка', 'Новоселье', 'Семейный праздник', 'Встреча друзей', 'Встреча выпускников', 'Проводы в путешествие', 'Без повода'],
   'Праздники': ['Новый год', 'Рождество', 'День влюблённых', '23 Февраля', 'Масленица', '8 Марта', 'Пасха', 'День матери', 'День отца'],
-  'Учёба и работа': ['Выпускной', 'День учителя', 'Профессиональный праздник', 'За коллег', 'Повышение', 'Завершение проекта', 'Выход на пенсию']
+  'Учёба и работа': ['Выпускной', 'День учителя', 'Профессиональный праздник', 'Праздник в команде', 'Повышение', 'Завершение проекта', 'Выход на пенсию']
 };
 // w — тёплый рассказ, l — лёгкий бытовой сюжет, f — торжественное пожелание.
 const moods = {
   'День рождения':'wlffw', 'Юбилей':'fwlfw', 'Свадьба':'wlwlf', 'Годовщина свадьбы':'wlwlf',
-  'Встреча друзей':'wlwfw', 'Семейное застолье':'wllwf', 'Новоселье':'wwlfw',
+  'Встреча друзей':'wlwfw', 'Семейный праздник':'wllwf', 'Новоселье':'wwlfw',
   'Рождение ребёнка':'wlwfw', 'Новый год':'wfflw', 'Рождество':'wwlfw',
   '8 Марта':'wlffw', 'День матери':'wwwlf', 'День отца':'wfwlf', 'Выпускной':'fwwlf',
-  'День учителя':'wflwf', 'Профессиональный праздник':'fwlwf', 'За коллег':'wfwwl',
+  'День учителя':'wflwf', 'Профессиональный праздник':'fwlwf', 'Праздник в команде':'wfwwl',
   'Выход на пенсию':'lwfwl', 'Повышение':'fwlfw', 'Завершение проекта':'ffwwl',
   'Встреча выпускников':'lwlwf', 'Проводы в путешествие':'wlwwf', 'Без повода':'wwlwf',
   'Масленица':'lwwfw', 'Пасха':'fwlwf', 'День влюблённых':'wwlfw', '23 Февраля':'ffwlw'
@@ -35,11 +35,11 @@ function render() {
   position %= texts.length;
   const full = texts[position];
   const sentences = full.match(/[^.!?]+[.!?]+(?:[»”])?/gu) || [full];
-  const body = form.elements.lengthMode.value === 'short'
+  const body = form.elements.lengthMode.value === 'short' && sentences.length > 1
     ? [sentences[0], sentences[sentences.length - 1]].map(s => s.trim()).join(' ') : full;
   const who = recipient.value.trim().replace(/\s+/g, ' ');
-  toast.textContent = who ? who + ' — этот тост в вашу честь! ' + body : body;
-  document.querySelector('#result-title').textContent = 'Ваш тост · ' + (position + 1) + ' из ' + texts.length;
+  greeting.textContent = who ? who + '! ' + body : body;
+  document.querySelector('#result-title').textContent = 'Ваше поздравление · ' + (position + 1) + ' из ' + texts.length;
   form.querySelector('[type="submit"]').disabled = texts.length === 1;
   status.textContent = '';
 }
@@ -50,11 +50,11 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   position++;
   render();
-  if (matchMedia('(max-width: 740px)').matches) toast.closest('.card').scrollIntoView({block:'nearest'});
+  if (matchMedia('(max-width: 680px)').matches) greeting.closest('.card').scrollIntoView({block:'nearest'});
 });
 render();
 
-async function copyToast(result, button, feedback) {
+async function copyGreeting(result, button, feedback) {
   const value = result.textContent;
   try {
     await navigator.clipboard.writeText(value);
@@ -81,5 +81,5 @@ async function copyToast(result, button, feedback) {
   if (result.textContent === value) feedback.textContent = 'Скопировано';
 }
 
-copy.addEventListener('click', () => copyToast(toast, copy, status));
+copy.addEventListener('click', () => copyGreeting(greeting, copy, status));
 
